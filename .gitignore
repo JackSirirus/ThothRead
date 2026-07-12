@@ -18,3 +18,9 @@ package-lock.json
 .kotlin/
 .cxx
 .vscode
+
+# AI 工具工作目录
+.omo/
+
+# AI 记忆文件（公开仓库排除）
+memory/
