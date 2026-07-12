@@ -19,8 +19,9 @@ package-lock.json
 .cxx
 .vscode
 
-# AI 工具工作目录
+# AI 工具文件（公开仓库排除）
 .omo/
-
-# AI 记忆文件（公开仓库排除）
+AGENT.md
+CLAUDE.md
+MEMORY.md
 memory/
