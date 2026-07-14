@@ -21,13 +21,14 @@ pluginManagement {
 dependencyResolutionManagement {
     repositoriesMode.set(RepositoriesMode.PREFER_PROJECT)
     repositories {
-        //原仓库
+        //国内镜像（优先）
+        maven { url 'https://maven.aliyun.com/repository/google' }
+        maven { url 'https://maven.aliyun.com/repository/public' }
+        maven { url "https://maven-central-asia.storage-download.googleapis.com/maven2/" }
+        //原仓库（镜像未命中时兜底）
         google()
         maven { url = 'https://jitpack.io' }
         mavenCentral()
-        //国内镜像（备份）
-        maven { url 'https://maven.aliyun.com/repository/google' }
-        maven { url 'https://maven.aliyun.com/repository/public' }
     }
 }
 rootProject.name = 'legado'
