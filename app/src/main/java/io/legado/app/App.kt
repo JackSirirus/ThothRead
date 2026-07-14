@@ -1,6 +1,7 @@
 package io.legado.app
 
 import android.app.Application
+import dagger.hilt.android.HiltAndroidApp
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -63,6 +64,7 @@ import java.net.URL
 import java.util.concurrent.TimeUnit
 import java.util.logging.Level
 
+@HiltAndroidApp
 class App : Application() {
 
     private lateinit var oldConfig: Configuration
