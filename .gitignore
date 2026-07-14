@@ -19,6 +19,9 @@ package-lock.json
 .cxx
 .vscode
 
+# 内部开发过程文档（不公开）
+docs/
+
 # AI 工具文件（公开仓库排除）
 .omo/
 AGENT.md
