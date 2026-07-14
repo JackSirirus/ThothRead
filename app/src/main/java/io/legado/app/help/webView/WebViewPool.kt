@@ -142,10 +142,10 @@ object WebViewPool {
         )
         webView.settings.apply {
             javaScriptEnabled = true
-            mixedContentMode = WebSettings.MIXED_CONTENT_ALWAYS_ALLOW
+            mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
             domStorageEnabled = true
             mediaPlaybackRequiresUserGesture = false
-            allowContentAccess = true
+            allowContentAccess = false
             builtInZoomControls = true
             displayZoomControls = false
             textZoom = 100
