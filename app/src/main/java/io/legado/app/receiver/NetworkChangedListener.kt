@@ -9,6 +9,7 @@ import android.net.ConnectivityManager
 import android.net.Network
 import android.os.Build
 import splitties.systemservices.connectivityManager
+import androidx.core.content.ContextCompat
 
 /**
  * 监测网络变化
@@ -36,7 +37,7 @@ class NetworkChangedListener(private val context: Context) {
         return@lazy null
     }
 
-    @SuppressLint("MissingPermission", "UnspecifiedRegisterReceiverFlag")
+    @SuppressLint("MissingPermission")
     fun register() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
             networkCallback?.let {
@@ -44,7 +45,7 @@ class NetworkChangedListener(private val context: Context) {
             }
         } else {
             receiver?.let {
-                context.registerReceiver(it, it.filter)
+                ContextCompat.registerReceiver(context, it, it.filter, ContextCompat.RECEIVER_EXPORTED)
             }
         }
     }

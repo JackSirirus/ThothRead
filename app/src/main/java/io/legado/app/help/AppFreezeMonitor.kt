@@ -10,6 +10,7 @@ import android.os.HandlerThread
 import android.os.SystemClock
 import io.legado.app.help.config.AppConfig
 import io.legado.app.utils.LogUtils
+import androidx.core.content.ContextCompat
 
 object AppFreezeMonitor {
 
@@ -37,7 +38,7 @@ object AppFreezeMonitor {
 
         if (!registeredReceiver) {
             registeredReceiver = true
-            context.registerReceiver(screenStatusReceiver, screenStatusReceiver.filter)
+            ContextCompat.registerReceiver(context, screenStatusReceiver, screenStatusReceiver.filter, ContextCompat.RECEIVER_EXPORTED)
         }
 
         var previous = SystemClock.uptimeMillis()
