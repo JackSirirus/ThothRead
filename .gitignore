@@ -25,6 +25,7 @@ docs/
 # AI 工具文件（公开仓库排除）
 .omo/
 AGENT.md
+CLAUDE.md
 MEMORY.md
 memory/
 
