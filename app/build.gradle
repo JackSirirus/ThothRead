@@ -11,7 +11,7 @@ plugins {
     alias libs.plugins.kotlin.parcelize
     alias libs.plugins.room
     alias libs.plugins.ksp
-    alias libs.plugins.google.services
+    //alias libs.plugins.google.services
 }
 apply from: 'download.gradle'
 
@@ -47,8 +47,8 @@ android {
         }
     }
     defaultConfig {
-        applicationId "io.legado.app"
-        minSdk 21
+        applicationId "io.legado.thothread"
+        minSdk 23
         targetSdk 36
         versionCode 10000 + gitCommits
         versionName version
@@ -290,10 +290,10 @@ dependencies {
     //noinspection GradleDependency,GradlePackageUpdate
     implementation(libs.hutool.crypto)
 
-    //firebase, 崩溃统计和性能统计
-    implementation platform(libs.firebase.bom)
-    implementation libs.firebase.analytics
-    implementation libs.firebase.perf
+    //firebase, 崩溃统计和性能统计（本地开发禁用）
+    //implementation platform(libs.firebase.bom)
+    //implementation libs.firebase.analytics
+    //implementation libs.firebase.perf
 
     implementation libs.glide.recyclerview
 

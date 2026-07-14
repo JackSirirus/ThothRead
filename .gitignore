@@ -24,3 +24,21 @@ package-lock.json
 AGENT.md
 MEMORY.md
 memory/
+
+# 密钥 & 签名（绝对不能提交）
+*.jks
+*.keystore
+*.pem
+*.key
+
+# Firebase / Google Services
+**/google-services.json
+
+# 构建产物
+*.apk
+*.aab
+*.hprof
+*.log
+
+# Cronet 动态下载的 so 库
+/app/cronetlib/*.so

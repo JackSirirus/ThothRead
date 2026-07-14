@@ -4,8 +4,8 @@ import android.annotation.SuppressLint
 import android.content.pm.PackageManager
 import android.provider.Settings
 import androidx.annotation.Keep
-import cn.hutool.crypto.digest.DigestUtil
 import io.legado.app.BuildConfig
+import java.security.MessageDigest
 import io.legado.app.help.update.AppVariant
 import org.apache.commons.lang3.time.FastDateFormat
 import splitties.init.appCtx
@@ -87,7 +87,9 @@ object AppConst {
     private val sha256Signature: String by lazy {
         val packageInfo =
             appCtx.packageManager.getPackageInfo(appCtx.packageName, PackageManager.GET_SIGNATURES)
-        DigestUtil.sha256Hex(packageInfo.signatures!![0].toByteArray()).uppercase()
+        val digest = MessageDigest.getInstance("SHA-256")
+        val hash = digest.digest(packageInfo.signatures!![0].toByteArray())
+        hash.joinToString("") { "%02X".format(it) }
     }
 
     private val isOfficial = sha256Signature == OFFICIAL_SIGNATURE
