@@ -5,7 +5,7 @@ import android.os.Bundle
 import android.view.View
 import android.view.ViewGroup
 import com.bumptech.glide.load.engine.DiskCacheStrategy
-import com.bumptech.glide.load.resource.bitmap.DownsampleStrategy
+import com.bumptech.glide.load.resource.bitmap.CenterInside
 import com.bumptech.glide.request.RequestOptions
 import io.legado.app.R
 import io.legado.app.base.BaseDialogFragment
@@ -54,9 +54,9 @@ class PhotoDialog() : BaseDialogFragment(R.layout.dialog_photo_view) {
         if (file?.exists() == true) {
             ImageLoader.load(requireContext(), file)
                 .error(R.drawable.image_loading_error)
-                .dontTransform()
-                .downsample(DownsampleStrategy.NONE)
-                .diskCacheStrategy(DiskCacheStrategy.NONE)
+                .override(1080, 1920)
+                .transform(CenterInside())
+                .diskCacheStrategy(DiskCacheStrategy.ALL)
                 .into(binding.photoView)
         } else {
             ImageLoader.load(requireContext(), src).apply {
@@ -64,8 +64,9 @@ class PhotoDialog() : BaseDialogFragment(R.layout.dialog_photo_view) {
                     apply(RequestOptions().set(OkHttpModelLoader.sourceOriginOption, sourceOrigin))
                 }
             }.error(if (isBook) BookCover.defaultDrawable else R.drawable.image_loading_error)
-                .dontTransform()
-                .downsample(DownsampleStrategy.NONE)
+                .override(1080, 1920)
+                .transform(CenterInside())
+                .diskCacheStrategy(DiskCacheStrategy.ALL)
                 .into(binding.photoView)
         }
     }
