@@ -9,6 +9,7 @@ import io.legado.app.data.appDb
 import io.legado.app.data.dao.BookDao
 import io.legado.app.data.dao.BookSourceDao
 import io.legado.app.data.dao.RssSourceDao
+import io.legado.app.data.dao.RuleSubDao
 import javax.inject.Singleton
 
 @Module
@@ -27,4 +28,7 @@ object DatabaseModule {
 
     @Provides
     fun provideRssSourceDao(db: AppDatabase): RssSourceDao = db.rssSourceDao
+
+    @Provides
+    fun provideRuleSubDao(db: AppDatabase): RuleSubDao = db.ruleSubDao
 }
