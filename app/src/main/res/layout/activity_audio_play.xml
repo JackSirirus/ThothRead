@@ -12,8 +12,9 @@
         android:id="@+id/iv_bg"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
+        android:contentDescription="@string/cd_audio_background"
         android:scaleType="centerCrop"
-        tools:ignore="ContentDescription,ImageContrastCheck" />
+        tools:ignore="ImageContrastCheck" />
 
     <View
         android:id="@+id/vw_bg"

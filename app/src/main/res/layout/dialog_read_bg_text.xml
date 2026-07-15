@@ -169,7 +169,7 @@
             android:layout_marginLeft="6dp"
             android:layout_marginRight="6dp"
             android:background="?attr/selectableItemBackground"
-            android:contentDescription="@string/import_str"
+            android:contentDescription="@string/export_str"
             android:src="@drawable/ic_export"
             android:tooltipText="@string/export_str"
             tools:ignore="UnusedAttribute" />

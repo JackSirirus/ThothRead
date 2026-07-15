@@ -12,6 +12,7 @@
         android:id="@+id/exo_play_pause"
         android:layout_width="48dp"
         android:layout_height="48dp"
+        android:contentDescription="@string/cd_play_pause"
         android:src="@drawable/exo_icon_play"
         android:background="?android:attr/selectableItemBackgroundBorderless"
         android:layout_marginEnd="16dp" />

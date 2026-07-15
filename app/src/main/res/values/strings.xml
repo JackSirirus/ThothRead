@@ -1342,4 +1342,8 @@
     <string name="is_system_tts_no_export">无法导出系统tts</string>
     <string name="click_image_way">点击图片方式</string>
     <string name="auto_update_summary">每天自动检查软件是否更新</string>
+    <!-- 无障碍 contentDescription -->
+    <string name="cd_audio_background">音频播放背景</string>
+    <string name="cd_fullscreen">全屏</string>
+    <string name="cd_play_pause">播放/暂停</string>
 </resources>
