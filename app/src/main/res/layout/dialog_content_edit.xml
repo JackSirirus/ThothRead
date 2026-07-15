@@ -12,7 +12,7 @@
         android:layout_height="wrap_content"
         android:theme="?attr/actionBarStyle"
         app:popupTheme="@style/AppTheme.PopupOverlay"
-        app:title="edit"
+        app:title="@string/edit"
         app:titleTextAppearance="@style/ToolbarTitle"
         app:layout_constraintTop_toTopOf="parent" />
 
