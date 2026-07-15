@@ -72,4 +72,29 @@ class BookSourceRepositoryImpl @Inject constructor(
 
     override fun getEnabledByGroup(group: String): List<BookSource> =
         bookSourceDao.getEnabledByGroup(group)
+
+    override val minOrder: Int get() = bookSourceDao.minOrder
+
+    override val maxOrder: Int get() = bookSourceDao.maxOrder
+
+    override val noGroup: List<BookSource> get() = bookSourceDao.noGroup
+
+    override val allDisabled: List<BookSource> get() = bookSourceDao.allDisabled
+
+    override val allLogin: List<BookSource> get() = bookSourceDao.allLogin
+
+    override val allNoGroup: List<BookSource> get() = bookSourceDao.allNoGroup
+
+    override val allEnabledExplore: List<BookSource> get() = bookSourceDao.allEnabledExplore
+
+    override val allDisabledExplore: List<BookSource> get() = bookSourceDao.allDisabledExplore
+
+    override fun groupSearch(searchKey: String): List<BookSource> =
+        bookSourceDao.groupSearch(searchKey)
+
+    override fun enable(enable: Boolean, bookSources: List<BookSourcePart>) =
+        bookSourceDao.enable(enable, bookSources)
+
+    override fun enableExplore(enable: Boolean, bookSources: List<BookSourcePart>) =
+        bookSourceDao.enableExplore(enable, bookSources)
 }

@@ -59,4 +59,26 @@ interface BookSourceRepository {
     fun getByGroup(group: String): List<BookSource>
 
     fun getEnabledByGroup(group: String): List<BookSource>
+
+    val minOrder: Int
+
+    val maxOrder: Int
+
+    val noGroup: List<BookSource>
+
+    val allDisabled: List<BookSource>
+
+    val allLogin: List<BookSource>
+
+    val allNoGroup: List<BookSource>
+
+    val allEnabledExplore: List<BookSource>
+
+    val allDisabledExplore: List<BookSource>
+
+    fun groupSearch(searchKey: String): List<BookSource>
+
+    fun enable(enable: Boolean, bookSources: List<BookSourcePart>)
+
+    fun enableExplore(enable: Boolean, bookSources: List<BookSourcePart>)
 }
