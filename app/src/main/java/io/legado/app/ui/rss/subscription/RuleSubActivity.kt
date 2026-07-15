@@ -6,13 +6,14 @@ import android.text.Editable
 import android.text.TextWatcher
 import android.view.Menu
 import android.view.MenuItem
+import androidx.activity.viewModels
 import androidx.core.view.isGone
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.ItemTouchHelper
+import dagger.hilt.android.AndroidEntryPoint
 import io.legado.app.R
-import io.legado.app.base.BaseActivity
+import io.legado.app.base.VMBaseActivity
 import io.legado.app.constant.AppLog
-import io.legado.app.data.appDb
 import io.legado.app.data.entities.RuleSub
 import io.legado.app.databinding.ActivityRuleSubBinding
 import io.legado.app.databinding.DialogRuleSubEditBinding
@@ -35,10 +36,12 @@ import kotlinx.coroutines.withContext
 /**
  * 规则订阅界面
  */
-class RuleSubActivity : BaseActivity<ActivityRuleSubBinding>(),
+@AndroidEntryPoint
+class RuleSubActivity : VMBaseActivity<ActivityRuleSubBinding, RuleSubViewModel>(),
     RuleSubAdapter.Callback {
 
     override val binding by viewBinding(ActivityRuleSubBinding::inflate)
+    override val viewModel by viewModels<RuleSubViewModel>()
     private val adapter by lazy { RuleSubAdapter(this, this) }
 
     override fun onActivityCreated(savedInstanceState: Bundle?) {
@@ -54,7 +57,7 @@ class RuleSubActivity : BaseActivity<ActivityRuleSubBinding>(),
     override fun onCompatOptionsItemSelected(item: MenuItem): Boolean {
         when (item.itemId) {
             R.id.menu_add -> {
-                val order = appDb.ruleSubDao.maxOrder + 1
+                val order = viewModel.maxOrder + 1
                 editSubscription(RuleSub(customOrder = order))
             }
         }
@@ -71,7 +74,7 @@ class RuleSubActivity : BaseActivity<ActivityRuleSubBinding>(),
 
     private fun initData() {
         lifecycleScope.launch {
-            appDb.ruleSubDao.flowAll().catch {
+            viewModel.flowAll().catch {
                 AppLog.put("规则订阅界面获取数据失败\n${it.localizedMessage}", it)
             }.flowOn(IO).conflate().collect {
                 binding.tvEmptyMsg.isGone = it.isNotEmpty()
@@ -157,15 +160,13 @@ class RuleSubActivity : BaseActivity<ActivityRuleSubBinding>(),
                         return@launch
                     }
                     val rs = withContext(IO) {
-                        appDb.ruleSubDao.findByUrl(ruleSub.url)
+                        viewModel.findByUrl(ruleSub.url)
                     }
                     if (rs != null && rs.id != ruleSub.id) {
                         toastOnUi("${getString(R.string.url_already)}(${rs.name})")
                         return@launch
                     }
-                    withContext(IO) {
-                        appDb.ruleSubDao.insert(ruleSub)
-                    }
+                    viewModel.insert(ruleSub)
                 }
             }
             cancelButton()
@@ -173,25 +174,15 @@ class RuleSubActivity : BaseActivity<ActivityRuleSubBinding>(),
     }
 
     override fun delSubscription(ruleSub: RuleSub) {
-        lifecycleScope.launch(IO) {
-            appDb.ruleSubDao.delete(ruleSub)
-        }
+        viewModel.delete(ruleSub)
     }
 
     override fun updateSourceSub(vararg ruleSub: RuleSub) {
-        lifecycleScope.launch(IO) {
-            appDb.ruleSubDao.update(*ruleSub)
-        }
+        viewModel.update(*ruleSub)
     }
 
     override fun upOrder() {
-        lifecycleScope.launch(IO) {
-            val sourceSubs = appDb.ruleSubDao.all
-            for ((index: Int, ruleSub: RuleSub) in sourceSubs.withIndex()) {
-                ruleSub.customOrder = index + 1
-            }
-            appDb.ruleSubDao.update(*sourceSubs.toTypedArray())
-        }
+        viewModel.upOrder()
     }
 
 }
