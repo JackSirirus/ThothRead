@@ -1346,4 +1346,12 @@
     <string name="cd_audio_background">音频播放背景</string>
     <string name="cd_fullscreen">全屏</string>
     <string name="cd_play_pause">播放/暂停</string>
+
+    <!-- video/audio/dialog ui strings -->
+    <string name="turn_off_danmaku">关弹幕</string>
+    <string name="opening_credits">片头</string>
+    <string name="closing_credits">片尾</string>
+    <string name="jump_confirm">跳转确认</string>
+    <string name="code_edit">Code Edit</string>
+    <string name="set_variable">Set Variable</string>
 </resources>
