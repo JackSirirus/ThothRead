@@ -1,7 +1,7 @@
 [versions]
 
 kotlin = "2.3.10"
-ksp = "2.3.4"
+ksp = "2.3.10-2.0.4"
 hilt = "2.56.2"
 agp = "8.13.2"
 appcompat = "1.7.1"
