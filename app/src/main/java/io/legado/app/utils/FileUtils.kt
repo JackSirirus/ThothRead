@@ -93,6 +93,7 @@ object FileUtils {
         return appCtx.externalCache.absolutePath
     }
 
+    @Suppress("DEPRECATION")
     fun getSdCardPath(): String {
         var sdCardDirectory = Environment.getExternalStorageDirectory().absolutePath
         try {

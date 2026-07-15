@@ -7,11 +7,12 @@ import androidx.lifecycle.MutableLiveData
 import io.legado.app.base.BaseViewModel
 import io.legado.app.exception.NoStackTraceException
 import io.legado.app.utils.toastOnUi
+import splitties.init.appCtx
 import java.io.File
 
 class FilePickerViewModel(application: Application) : BaseViewModel(application) {
 
-    var rootDoc: File? = Environment.getExternalStorageDirectory()
+    var rootDoc: File? = appCtx.getExternalFilesDir(null)
     var subDocs = mutableListOf<File>()
     val filesLiveData = MutableLiveData<List<File>>()
     var mode: Int = HandleFileContract.FILE

@@ -16,7 +16,7 @@ import java.io.FileInputStream
 import java.io.FileOutputStream
 import java.io.IOException
 
-@Suppress("unused")
+@Suppress("unused", "DEPRECATION")
 object RealPathUtil {
     /**
      * Method for return file path of Gallery image
