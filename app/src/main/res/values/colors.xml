@@ -117,4 +117,12 @@
     <color name="ate_navigation_drawer_selected_dark">#202020</color>
 
     <color name="book_ant_10">#141414</color>
+
+    <!-- video/audio ui overlays -->
+    <color name="video_overlay_bg">#99000000</color>
+    <color name="video_control_bg">#CC000000</color>
+    <color name="loading_dialog_bg">#CC2B2B2B</color>
+    <color name="dialog_overlay_bg">#80121212</color>
+    <color name="book_info_overlay">#50000000</color>
+    <color name="audio_bg_overlay">#90000000</color>
 </resources>
