@@ -25,6 +25,7 @@ import io.legado.app.help.book.removeType
 import io.legado.app.help.config.AppConfig
 import io.legado.app.lib.dialogs.alert
 import io.legado.app.model.AudioPlay
+import io.legado.app.model.AudioPlayPlayMode
 import io.legado.app.model.BookCover
 import io.legado.app.service.AudioPlayService
 import io.legado.app.ui.about.AppLogDialog
@@ -73,7 +74,7 @@ class AudioPlayActivity :
     private val timerSliderPopup by lazy { SliderPopup(this, TIMER) }
     private val speedControlPopup by lazy { SliderPopup(this, SPEED) }
     private var adjustProgress = false
-    private var playMode = AudioPlay.PlayMode.LIST_END_STOP
+    private var playMode = AudioPlayPlayMode.LIST_END_STOP
     private val lyricViewX by lazy { binding.lyricViewX }
     private var lyricOn = false
     private var oldLyric: String? = null
@@ -187,7 +188,7 @@ class AudioPlayActivity :
     }
 
     private fun initView() {
-        observeEventSticky<AudioPlay.PlayMode>(EventBus.PLAY_MODE_CHANGED) {
+        observeEventSticky<AudioPlayPlayMode>(EventBus.PLAY_MODE_CHANGED) {
             playMode = it
             updatePlayModeIcon()
         }

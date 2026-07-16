@@ -36,26 +36,10 @@ import kotlin.text.trim
 @SuppressLint("StaticFieldLeak")
 @Suppress("unused")
 object AudioPlay : CoroutineScope by MainScope() {
-    /**
-     * 播放模式枚举
-     */
-    enum class PlayMode(val iconRes: Int) {
-        LIST_END_STOP(R.drawable.ic_play_mode_list_end_stop),
-        SINGLE_LOOP(R.drawable.ic_play_mode_single_loop),
-        RANDOM(R.drawable.ic_play_mode_random),
-        LIST_LOOP(R.drawable.ic_play_mode_list_loop);
 
-        fun next(): PlayMode {
-            return when (this) {
-                LIST_END_STOP -> SINGLE_LOOP
-                SINGLE_LOOP -> RANDOM
-                RANDOM -> LIST_LOOP
-                LIST_LOOP -> LIST_END_STOP
-            }
-        }
-    }
+    //region State & Config
 
-    var playMode = PlayMode.LIST_END_STOP
+    var playMode = AudioPlayPlayMode.LIST_END_STOP
     var status = Status.STOP
     private var activityContext: Context? = null
     private var serviceContext: Context? = null
@@ -76,6 +60,10 @@ object AudioPlay : CoroutineScope by MainScope() {
     private val readRecord = ReadRecord()
     var readStartTime: Long = System.currentTimeMillis()
     val executor = globalExecutor
+
+    //endregion
+
+    //region State Management
 
     fun changePlayMode() {
         playMode = playMode.next()
@@ -116,7 +104,7 @@ object AudioPlay : CoroutineScope by MainScope() {
         bookSource = book.getBookSource()
         durChapterIndex = book.durChapterIndex
         durChapterPos = book.durChapterPos
-        PlayMode.entries.getOrNull(book.getPlayMode())?.let{
+        AudioPlayPlayMode.entries.getOrNull(book.getPlayMode())?.let{
             playMode = it
             postEvent(EventBus.PLAY_MODE_CHANGED, it)
         }
@@ -156,6 +144,10 @@ object AudioPlay : CoroutineScope by MainScope() {
             loadingChapters.remove(index)
         }
     }
+
+    //endregion
+
+    //region Content Loading
 
     fun loadOrUpPlayUrl() {
         if (durPlayUrl.isEmpty()) {
@@ -229,6 +221,19 @@ object AudioPlay : CoroutineScope by MainScope() {
         }
     }
 
+    fun upLoading(loading: Boolean) {
+        callback?.upLoading(loading)
+    }
+
+    private fun isPlayToEnd(): Boolean {
+        return durChapterIndex + 1 == simulatedChapterSize
+                && durChapterPos == durAudioSize
+    }
+
+    //endregion
+
+    //region Playback Control
+
     /**
      * 播放当前章节
      */
@@ -296,8 +301,6 @@ object AudioPlay : CoroutineScope by MainScope() {
         }
     }
 
-     
-
     fun adjustProgress(position: Int) {
         durChapterPos = position
         saveRead()
@@ -305,77 +308,6 @@ object AudioPlay : CoroutineScope by MainScope() {
             context.startService<AudioPlayService> {
                 action = IntentAction.adjustProgress
                 putExtra("position", position)
-            }
-        }
-    }
-
-    fun skipTo(index: Int) {
-        Coroutine.async {
-            stopPlay()
-            if (index in 0..<simulatedChapterSize) {
-                durChapterIndex = index
-                durChapterPos = 0
-                durPlayUrl = ""
-                durLyric = null
-                saveRead()
-                loadPlayUrl()
-            }
-        }
-    }
-
-    fun prev() {
-        Coroutine.async {
-            stopPlay()
-            if (durChapterIndex > 0) {
-                durChapterIndex -= 1
-                durChapterPos = 0
-                durPlayUrl = ""
-                durLyric = null
-                saveRead()
-                loadPlayUrl()
-            }
-        }
-    }
-
-    fun next() {
-        stopPlay()
-        upReadTime()
-        when (playMode) {
-            PlayMode.LIST_END_STOP -> {
-                if (durChapterIndex + 1 < simulatedChapterSize) {
-                    durChapterIndex += 1
-                    durChapterPos = 0
-                    durPlayUrl = ""
-                    durLyric = null
-                    saveRead()
-                    loadPlayUrl()
-                }
-            }
-
-            PlayMode.SINGLE_LOOP -> {
-                durChapterPos = 0
-                durPlayUrl = ""
-                durLyric = null
-                saveRead()
-                loadPlayUrl()
-            }
-
-            PlayMode.RANDOM -> {
-                durChapterIndex = (0 until simulatedChapterSize).random()
-                durChapterPos = 0
-                durPlayUrl = ""
-                durLyric = null
-                saveRead()
-                loadPlayUrl()
-            }
-
-            PlayMode.LIST_LOOP -> {
-                durChapterIndex = (durChapterIndex + 1) % simulatedChapterSize
-                durChapterPos = 0
-                durPlayUrl = ""
-                durLyric = null
-                saveRead()
-                loadPlayUrl()
             }
         }
     }
@@ -405,6 +337,67 @@ object AudioPlay : CoroutineScope by MainScope() {
             }
         }
     }
+
+    fun playPositionChanged(position: Int) {
+        durChapterPos = position
+        saveRead()
+    }
+
+    //endregion
+
+    //region Navigation
+
+    fun skipTo(index: Int) {
+        Coroutine.async {
+            stopPlay()
+            if (index in 0..<simulatedChapterSize) {
+                advanceTo(index)
+            }
+        }
+    }
+
+    fun prev() {
+        Coroutine.async {
+            stopPlay()
+            if (durChapterIndex > 0) {
+                advanceTo(durChapterIndex - 1)
+            }
+        }
+    }
+
+    fun next() {
+        stopPlay()
+        upReadTime()
+        when (playMode) {
+            AudioPlayPlayMode.LIST_END_STOP -> {
+                if (durChapterIndex + 1 < simulatedChapterSize) {
+                    advanceTo(durChapterIndex + 1)
+                }
+            }
+            AudioPlayPlayMode.SINGLE_LOOP -> {
+                advanceTo(durChapterIndex)
+            }
+            AudioPlayPlayMode.RANDOM -> {
+                advanceTo((0 until simulatedChapterSize).random())
+            }
+            AudioPlayPlayMode.LIST_LOOP -> {
+                advanceTo((durChapterIndex + 1) % simulatedChapterSize)
+            }
+        }
+    }
+
+    private fun advanceTo(index: Int) {
+        durChapterIndex = index
+        durChapterPos = 0
+        durPlayUrl = ""
+        durLyric = null
+        saveRead()
+        loadPlayUrl()
+    }
+
+    //endregion
+
+    //region Persistence
 
     fun saveRead(first: Boolean = false) {
         val book = book ?: return
@@ -441,19 +434,9 @@ object AudioPlay : CoroutineScope by MainScope() {
         }
     }
 
-    fun playPositionChanged(position: Int) {
-        durChapterPos = position
-        saveRead()
-    }
+    //endregion
 
-    fun upLoading(loading: Boolean) {
-        callback?.upLoading(loading)
-    }
-
-    private fun isPlayToEnd(): Boolean {
-        return durChapterIndex + 1 == simulatedChapterSize
-                && durChapterPos == durAudioSize
-    }
+    //region Lifecycle
 
     fun register(context: Context) {
         activityContext = context
@@ -482,5 +465,7 @@ object AudioPlay : CoroutineScope by MainScope() {
         fun upLyric(lyric: String?)
         fun upLyricP(position: Int)
     }
+
+    //endregion
 
 }
