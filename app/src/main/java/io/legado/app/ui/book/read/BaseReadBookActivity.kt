@@ -8,6 +8,7 @@ import android.os.Bundle
 import android.view.KeyEvent
 import android.view.View
 import android.view.WindowInsets
+import android.view.WindowInsetsController
 import android.view.WindowManager
 import androidx.activity.viewModels
 import androidx.core.view.WindowInsetsCompat
@@ -166,6 +167,7 @@ abstract class BaseReadBookActivity :
     ) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             window.insetsController?.run {
+                systemBarsBehavior = WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
                 if (toolBarHide && ReadBookConfig.hideNavigationBar) {
                     hide(WindowInsets.Type.navigationBars())
                 } else {
@@ -177,8 +179,25 @@ abstract class BaseReadBookActivity :
                     show(WindowInsets.Type.statusBars())
                 }
             }
+        } else {
+            @Suppress("DEPRECATION")
+            var flag = (View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+                    or View.SYSTEM_UI_FLAG_IMMERSIVE
+                    or View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY)
+            if (!isInMultiWindow) {
+                flag = flag or View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
+            }
+            if (ReadBookConfig.hideNavigationBar) {
+                flag = flag or View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
+                if (toolBarHide) {
+                    flag = flag or View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+                }
+            }
+            if (ReadBookConfig.hideStatusBar && toolBarHide) {
+                flag = flag or View.SYSTEM_UI_FLAG_FULLSCREEN
+            }
+            window.decorView.systemUiVisibility = flag
         }
-        upSystemUiVisibilityO(isInMultiWindow, toolBarHide)
         if (toolBarHide) {
             setLightStatusBar(ReadBookConfig.durConfig.curStatusIconDark())
         } else {
@@ -195,28 +214,6 @@ abstract class BaseReadBookActivity :
         }
     }
 
-    @Suppress("DEPRECATION")
-    private fun upSystemUiVisibilityO(
-        isInMultiWindow: Boolean,
-        toolBarHide: Boolean = true
-    ) {
-        var flag = (View.SYSTEM_UI_FLAG_LAYOUT_STABLE
-                or View.SYSTEM_UI_FLAG_IMMERSIVE
-                or View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY)
-        if (!isInMultiWindow) {
-            flag = flag or View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
-        }
-        if (ReadBookConfig.hideNavigationBar) {
-            flag = flag or View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
-            if (toolBarHide) {
-                flag = flag or View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
-            }
-        }
-        if (ReadBookConfig.hideStatusBar && toolBarHide) {
-            flag = flag or View.SYSTEM_UI_FLAG_FULLSCREEN
-        }
-        window.decorView.systemUiVisibility = flag
-    }
 
     override fun upNavigationBarColor() {
         upNavigationBar()
