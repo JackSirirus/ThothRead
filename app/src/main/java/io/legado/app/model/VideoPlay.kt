@@ -3,12 +3,10 @@ package io.legado.app.model
 import android.annotation.SuppressLint
 import android.content.Context
 import android.content.Context.MODE_PRIVATE
-import android.content.SharedPreferences
 import android.net.Uri
 import android.view.View
 import android.view.ViewGroup
 import android.view.Window
-import androidx.core.content.edit
 import com.shuyu.gsyvideoplayer.listener.GSYMediaPlayerListener
 import com.shuyu.gsyvideoplayer.utils.CommonUtil
 import com.shuyu.gsyvideoplayer.video.StandardGSYVideoPlayer
@@ -53,6 +51,8 @@ import splitties.init.appCtx
 import java.io.File
 
 object VideoPlay : CoroutineScope by MainScope(){
+    //region State & Config
+
     private const val VIDEO_POS_NAME = "video_pos_" //单链接播放进度
     private const val VIDEO_POS_SAVE_TIME = 60 * 60 * 24 * 20 //20天
     private var needClearTemp = true //需要清理缓存
@@ -60,32 +60,21 @@ object VideoPlay : CoroutineScope by MainScope(){
     private val videoTempFile by lazy { File(FileUtils.getCachePath(), VIDEO_TEMP_PATH) }
 
     const val VIDEO_PREF_NAME = "video_config"
-
-    private val videoPrefs: SharedPreferences by lazy { appCtx.getSharedPreferences(VIDEO_PREF_NAME, MODE_PRIVATE) }
-    /**  是否自动播放  **/
+    private val videoPrefs by lazy {
+        VideoPlayPrefs(appCtx.getSharedPreferences(VIDEO_PREF_NAME, MODE_PRIVATE))
+    }
     var autoPlay
-        get() = videoPrefs.getBoolean("autoPlay", true)
-        set(value) {
-            videoPrefs.edit { putBoolean("autoPlay", value) }
-        }
-    /**  直接全屏，需先启用自动播放  **/
+        get() = videoPrefs.autoPlay
+        set(value) { videoPrefs.autoPlay = value }
     var startFull
-        get() = videoPrefs.getBoolean("startFull", false)
-        set(value) {
-            videoPrefs.edit { putBoolean("startFull", value) }
-        }
-    /**  长按倍速  **/
+        get() = videoPrefs.startFull
+        set(value) { videoPrefs.startFull = value }
     var longPressSpeed
-        get() = videoPrefs.getInt("longPressSpeed", 30)
-        set(value) {
-            videoPrefs.edit { putInt("longPressSpeed", value) }
-        }
-    /**  全屏底部进度条  **/
+        get() = videoPrefs.longPressSpeed
+        set(value) { videoPrefs.longPressSpeed = value }
     var fullBottomProgressBar
-        get() = videoPrefs.getBoolean("fullBottomProgressBar", true)
-        set(value) {
-            videoPrefs.edit { putBoolean("fullBottomProgressBar", value) }
-        }
+        get() = videoPrefs.fullBottomProgressBar
+        set(value) { videoPrefs.fullBottomProgressBar = value }
     /**  弹幕滚动速度  **/
     var danmakuSpeed = 1.2f
     /**  锁屏  **/
@@ -123,6 +112,10 @@ object VideoPlay : CoroutineScope by MainScope(){
     var danmakuStr: String? = null
     var danmakuShow = true
 
+    //endregion
+
+    //region Playback
+
     /**
      * 开始播放
      */
@@ -132,32 +125,44 @@ object VideoPlay : CoroutineScope by MainScope(){
         danmakuFile = null
         val player = player.getCurrentPlayer()
         if (singleUrl) {
-            val mUrl = videoUrl ?: return
-            Coroutine.async(loadScope, IO) {
-                CacheManager.getLong(VIDEO_POS_NAME + mUrl)?.let {
-                    player.seekOnStart = it
-                }
-                inBookshelf = true
-                val analyzeUrl = AnalyzeUrl(
-                    mUrl,
-                    source = source,
-                    ruleData = book,
-                    chapter = null
-                )
-                withContext(Main) {
-                    player.mapHeadData = analyzeUrl.headerMap
-                    val url = analyzeUrl.url
-                    player.setUp(url, false, File(appCtx.externalCache, "exoplayer"), videoTitle)
-                    if (autoPlay) {
-                        player.startPlayLogic()
-                    }
-                }
-            }.onError {
-                AppLog.put("加载视频链接失败", it, true)
-            }
+            startPlaySingleUrl(player)
             return
         }
         durChapterPos.takeIf { it > 0 }?.toLong()?.let { player.seekOnStart = it }
+        (source as? RssSource)?.let {
+            startPlayRss(player)
+            return
+        }
+        startPlayBook(player)
+    }
+
+    private fun startPlaySingleUrl(player: StandardGSYVideoPlayer) {
+        val mUrl = videoUrl ?: return
+        Coroutine.async(loadScope, IO) {
+            CacheManager.getLong(VIDEO_POS_NAME + mUrl)?.let {
+                player.seekOnStart = it
+            }
+            inBookshelf = true
+            val analyzeUrl = AnalyzeUrl(
+                mUrl,
+                source = source,
+                ruleData = book,
+                chapter = null
+            )
+            withContext(Main) {
+                player.mapHeadData = analyzeUrl.headerMap
+                val url = analyzeUrl.url
+                player.setUp(url, false, File(appCtx.externalCache, "exoplayer"), videoTitle)
+                if (autoPlay) {
+                    player.startPlayLogic()
+                }
+            }
+        }.onError {
+            AppLog.put("加载视频链接失败", it, true)
+        }
+    }
+
+    private fun startPlayRss(player: StandardGSYVideoPlayer) {
         (source as? RssSource)?.let { s ->
             val rssArticle = rssStar?.toRssArticle() ?: rssRecord?.toRssArticle()
             if (rssArticle == null) {
@@ -223,6 +228,9 @@ object VideoPlay : CoroutineScope by MainScope(){
             }
             return
         }
+    }
+
+    private fun startPlayBook(player: StandardGSYVideoPlayer) {
         val book = book
         if (book == null) {
             appCtx.toastOnUi("未找到书籍")
@@ -399,6 +407,10 @@ object VideoPlay : CoroutineScope by MainScope(){
         loadScope.coroutineContext.cancelChildren()
     }
 
+    //endregion
+
+    //region Navigation
+
     fun initSource(sourceKey: String?, sourceType: Int?, bookUrl: String?, record:String?): Boolean {
         isLoading = true
         source = sourceKey?.let {
@@ -479,6 +491,10 @@ object VideoPlay : CoroutineScope by MainScope(){
         return true
     }
 
+    //endregion
+
+    //region Persistence
+
     fun saveRead(durPos: Int? = null) {
         val book = book
         val rssStar = rssStar
@@ -531,4 +547,6 @@ object VideoPlay : CoroutineScope by MainScope(){
     fun getDisplayCover(): String? {
         return book?.getDisplayCover() ?: rssStar?.image ?: rssRecord?.image
     }
+
+    //endregion
 }
