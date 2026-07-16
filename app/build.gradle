@@ -22,10 +22,11 @@ static def releaseTime() {
 
 def name = "legado"
 def version = "3." + releaseTime()
-def gitCommits = try {
-    Integer.parseInt('git rev-list HEAD --count'.execute().text.trim())
+def gitCommits = 1
+try {
+    gitCommits = Integer.parseInt('git rev-list HEAD --count'.execute().text.trim())
 } catch (Exception e) {
-    1  // CI / 非 git 环境默认值
+    // CI / 非 git 环境默认值
 }
 
 android {
