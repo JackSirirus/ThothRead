@@ -8,7 +8,7 @@ import splitties.init.appCtx
 /**
  * 视频播放器偏好设置（SharedPreferences 封装）
  */
-class VideoPlayPrefs(prefs: SharedPreferences) {
+class VideoPlayPrefs(private val prefs: SharedPreferences) {
     /** 是否自动播放 **/
     var autoPlay: Boolean
         get() = prefs.getBoolean("autoPlay", true)

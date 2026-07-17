@@ -10,6 +10,7 @@ import android.view.Window
 import com.shuyu.gsyvideoplayer.listener.GSYMediaPlayerListener
 import com.shuyu.gsyvideoplayer.utils.CommonUtil
 import com.shuyu.gsyvideoplayer.video.StandardGSYVideoPlayer
+import com.shuyu.gsyvideoplayer.video.base.GSYBaseVideoPlayer
 import io.legado.app.R
 import io.legado.app.constant.AppLog
 import io.legado.app.constant.EventBus
@@ -136,7 +137,7 @@ object VideoPlay : CoroutineScope by MainScope(){
         startPlayBook(player)
     }
 
-    private fun startPlaySingleUrl(player: StandardGSYVideoPlayer) {
+    private fun startPlaySingleUrl(player: GSYBaseVideoPlayer) {
         val mUrl = videoUrl ?: return
         Coroutine.async(loadScope, IO) {
             CacheManager.getLong(VIDEO_POS_NAME + mUrl)?.let {
@@ -162,7 +163,7 @@ object VideoPlay : CoroutineScope by MainScope(){
         }
     }
 
-    private fun startPlayRss(player: StandardGSYVideoPlayer) {
+    private fun startPlayRss(player: GSYBaseVideoPlayer) {
         (source as? RssSource)?.let { s ->
             val rssArticle = rssStar?.toRssArticle() ?: rssRecord?.toRssArticle()
             if (rssArticle == null) {
@@ -230,7 +231,7 @@ object VideoPlay : CoroutineScope by MainScope(){
         }
     }
 
-    private fun startPlayBook(player: StandardGSYVideoPlayer) {
+    private fun startPlayBook(player: GSYBaseVideoPlayer) {
         val book = book
         if (book == null) {
             appCtx.toastOnUi("未找到书籍")
