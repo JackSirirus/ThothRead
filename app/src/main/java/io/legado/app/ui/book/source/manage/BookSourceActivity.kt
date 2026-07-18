@@ -25,6 +25,7 @@ import io.legado.app.constant.AppLog
 import io.legado.app.constant.EventBus
 import io.legado.app.data.AppDatabase
 import io.legado.app.data.appDb
+import io.legado.app.data.entities.BookSource
 import io.legado.app.data.entities.BookSourcePart
 import io.legado.app.databinding.ActivityBookSourceBinding
 import io.legado.app.databinding.DialogEditTextBinding
@@ -660,6 +661,19 @@ class BookSourceActivity : VMBaseActivity<ActivityBookSourceBinding, BookSourceV
         checkMessageRefreshJob?.cancel()
         checkMessageRefreshJob = lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
+                // 监听单个 item 更新事件
+                observeEvent<Pair<Int, BookSource>>(EventBus.CHECK_SOURCE_ITEM) { (position, source) ->
+                    // 找到对应的 adapter position 并刷新
+                    val adapterPosition = findAdapterPosition(source.bookSourceUrl)
+                    if (adapterPosition >= 0) {
+                        adapter.notifyItemChanged(
+                            adapterPosition,
+                            bundleOf(Pair("checkSourceMessage", null))
+                        )
+                    }
+                }
+                
+                // 兜底：每 2s 全量刷新（防止事件丢失）
                 while (isActive) {
                     if (lastItem == 0) {
                         adapter.notifyItemRangeChanged(
@@ -677,10 +691,21 @@ class BookSourceActivity : VMBaseActivity<ActivityBookSourceBinding, BookSourceV
                     if (!Debug.isChecking) {
                         checkMessageRefreshJob?.cancel()
                     }
-                    delay(500L)
+                    delay(2000L)
                 }
             }
         }
+    }
+
+    private fun findAdapterPosition(bookSourceUrl: String): Int {
+        // 遍历 adapter 当前数据找到对应 position
+        for (i in 0 until adapter.itemCount) {
+            val item = adapter.getItem(i)
+            if (item?.bookSourceUrl == bookSourceUrl) {
+                return i
+            }
+        }
+        return -1
     }
 
     /**
