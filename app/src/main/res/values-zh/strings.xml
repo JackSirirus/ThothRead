@@ -956,6 +956,9 @@
     <string name="seconds">秒</string>
     <string name="less_than">小于</string>
     <string name="check_source_config_summary">校验超时：%1$s秒\n校验项目：%2$s</string>
+    <string name="preset_quick">快速</string>
+    <string name="preset_standard">标准</string>
+    <string name="preset_deep">深度</string>
     <string name="record_debug_log">记录调试日志</string>
     <string name="sub_dir">子文件夹</string>
     <string name="general">全局</string>

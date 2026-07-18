@@ -38,6 +38,38 @@
         android:layout_height="wrap_content"
         android:text="@string/write_source_comment" />
 
+    <com.google.android.material.chip.ChipGroup
+        android:id="@+id/chip_group_preset"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingStart="12dp"
+        android:paddingEnd="12dp"
+        app:singleSelection="true"
+        app:selectionRequired="true">
+
+        <com.google.android.material.chip.Chip
+            android:id="@+id/chip_quick"
+            style="@style/Widget.MaterialComponents.Chip.Choice"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/preset_quick" />
+
+        <com.google.android.material.chip.Chip
+            android:id="@+id/chip_standard"
+            style="@style/Widget.MaterialComponents.Chip.Choice"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/preset_standard"
+            android:checked="true" />
+
+        <com.google.android.material.chip.Chip
+            android:id="@+id/chip_deep"
+            style="@style/Widget.MaterialComponents.Chip.Choice"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/preset_deep" />
+    </com.google.android.material.chip.ChipGroup>
+
     <io.legado.app.ui.widget.text.AccentTextView
         android:paddingStart="12dp"
         android:layout_width="match_parent"

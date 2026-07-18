@@ -38,6 +38,33 @@ class CheckSourceConfig : BaseDialogFragment(R.layout.dialog_check_source_config
                 checkCategory.isEnabled = false
                 checkContent.isEnabled = false
             }
+            
+            // 预设按钮点击事件
+            chipQuick.onClick {
+                checkDomain.isChecked = false
+                checkSearch.isChecked = true
+                checkDiscovery.isChecked = false
+                disableInfoSection()
+            }
+            chipStandard.onClick {
+                checkDomain.isChecked = false
+                checkSearch.isChecked = true
+                checkDiscovery.isChecked = true
+                disableInfoSection()
+                checkInfo.isEnabled = true
+            }
+            chipDeep.onClick {
+                checkDomain.isChecked = true
+                checkSearch.isChecked = true
+                checkDiscovery.isChecked = true
+                checkInfo.isChecked = true
+                checkInfo.isEnabled = true
+                checkCategory.isChecked = true
+                checkCategory.isEnabled = true
+                checkContent.isChecked = true
+                checkContent.isEnabled = true
+            }
+            
             checkDomain.onClick {
                 if (!checkSearch.isChecked && !checkDiscovery.isChecked && !checkDomain.isChecked) {
                     checkSearch.isChecked = true

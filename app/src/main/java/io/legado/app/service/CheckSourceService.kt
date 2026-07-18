@@ -184,23 +184,21 @@ class CheckSourceService : BaseService() {
             source.removeErrorComment()
         }
         
-        val jobs = mutableListOf<Job>()
-        
-        // 检测源地址可访问性（独立任务）
+        // 域检查（同步前置，失败直接返回）
         if (CheckSource.checkDomain) {
-            jobs.add(launch {
-                val domain = source.bookSourceUrl
-                if (!domain.startsWith("http", ignoreCase = true)) {
-                    throw NoStackTraceException("源地址不是http链接")
-                }
-                if (!isDomainReachable(domain)) {
-                    source.addGroup("域名失效")
-                    throw NoStackTraceException("源地址不可访问")
-                } else {
-                    source.removeGroup("域名失效")
-                }
-            })
+            val domain = source.bookSourceUrl
+            if (!domain.startsWith("http", ignoreCase = true)) {
+                source.addGroup("源地址不是http链接")
+                return@coroutineScope
+            }
+            if (!isDomainReachable(domain)) {
+                source.addGroup("域名失效")
+                return@coroutineScope
+            }
+            source.removeGroup("域名失效")
         }
+        
+        val jobs = mutableListOf<Job>()
         
         // 校验搜索书籍（独立任务）
         if (CheckSource.checkSearch) {
@@ -242,7 +240,7 @@ class CheckSourceService : BaseService() {
             })
         }
         
-        // 等待所有任务完成，任何一个失败都会取消其他任务并抛出异常
+        // 等待所有任务完成
         jobs.joinAll()
         
         val finalCheckMessage = source.getInvalidGroupNames()
