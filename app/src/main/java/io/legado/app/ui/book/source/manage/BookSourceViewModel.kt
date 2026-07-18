@@ -2,13 +2,12 @@ package io.legado.app.ui.book.source.manage
 
 import android.app.Application
 import android.text.TextUtils
-import dagger.hilt.android.lifecycle.HiltViewModel
 import io.legado.app.R
 import io.legado.app.base.BaseViewModel
+import io.legado.app.data.appDb
 import io.legado.app.data.entities.BookSource
 import io.legado.app.data.entities.BookSourcePart
 import io.legado.app.data.entities.toBookSource
-import io.legado.app.data.repository.BookSourceRepository
 import io.legado.app.help.source.SourceHelp
 import io.legado.app.utils.FileUtils
 import io.legado.app.utils.GSON
@@ -23,37 +22,32 @@ import splitties.init.appCtx
 import java.io.File
 import java.util.Date
 import java.util.Locale
-import javax.inject.Inject
 
 /**
  * 书源管理数据修改
  * 修改数据要copy,直接修改会导致界面不刷新
  */
-@HiltViewModel
-class BookSourceViewModel @Inject constructor(
-    application: Application,
-    private val bookSourceRepository: BookSourceRepository
-) : BaseViewModel(application) {
+class BookSourceViewModel(application: Application) : BaseViewModel(application) {
 
     fun topSource(vararg sources: BookSourcePart) {
         execute {
             sources.sortBy { it.customOrder }
-            val minOrder = bookSourceRepository.minOrder - 1
+            val minOrder = appDb.bookSourceDao.minOrder - 1
             val array = sources.mapIndexed { index, it ->
                 it.copy(customOrder = minOrder - index)
             }
-            bookSourceRepository.upOrder(array)
+            appDb.bookSourceDao.upOrder(array)
         }
     }
 
     fun bottomSource(vararg sources: BookSourcePart) {
         execute {
             sources.sortBy { it.customOrder }
-            val maxOrder = bookSourceRepository.maxOrder + 1
+            val maxOrder = appDb.bookSourceDao.maxOrder + 1
             val array = sources.mapIndexed { index, it ->
                 it.copy(customOrder = maxOrder + index)
             }
-            bookSourceRepository.upOrder(array)
+            appDb.bookSourceDao.upOrder(array)
         }
     }
 
@@ -64,49 +58,49 @@ class BookSourceViewModel @Inject constructor(
     }
 
     fun update(vararg bookSource: BookSource) {
-        execute { bookSourceRepository.update(*bookSource) }
+        execute { appDb.bookSourceDao.update(*bookSource) }
     }
 
     fun upOrder(items: List<BookSourcePart>) {
         if (items.isEmpty()) return
         execute {
-            bookSourceRepository.upOrder(items)
+            appDb.bookSourceDao.upOrder(items)
         }
     }
 
     fun enable(enable: Boolean, items: List<BookSourcePart>) {
         execute {
-            bookSourceRepository.enable(enable, items)
+            appDb.bookSourceDao.enable(enable, items)
         }
     }
 
     fun enableSelection(sources: List<BookSourcePart>) {
         execute {
-            bookSourceRepository.enable(true, sources)
+            appDb.bookSourceDao.enable(true, sources)
         }
     }
 
     fun disableSelection(sources: List<BookSourcePart>) {
         execute {
-            bookSourceRepository.enable(false, sources)
+            appDb.bookSourceDao.enable(false, sources)
         }
     }
 
     fun enableExplore(enable: Boolean, items: List<BookSourcePart>) {
         execute {
-            bookSourceRepository.enableExplore(enable, items)
+            appDb.bookSourceDao.enableExplore(enable, items)
         }
     }
 
     fun enableSelectExplore(sources: List<BookSourcePart>) {
         execute {
-            bookSourceRepository.enableExplore(true, sources)
+            appDb.bookSourceDao.enableExplore(true, sources)
         }
     }
 
     fun disableSelectExplore(sources: List<BookSourcePart>) {
         execute {
-            bookSourceRepository.enableExplore(false, sources)
+            appDb.bookSourceDao.enableExplore(false, sources)
         }
     }
 
@@ -117,7 +111,7 @@ class BookSourceViewModel @Inject constructor(
                     addGroup(groups)
                 }
             }
-            bookSourceRepository.upGroup(array)
+            appDb.bookSourceDao.upGroup(array)
         }
     }
 
@@ -128,7 +122,7 @@ class BookSourceViewModel @Inject constructor(
                     removeGroup(groups)
                 }
             }
-            bookSourceRepository.upGroup(array)
+            appDb.bookSourceDao.upGroup(array)
         }
     }
 
@@ -187,40 +181,40 @@ class BookSourceViewModel @Inject constructor(
     ): List<BookSource> {
         return when {
             searchKey.isNullOrEmpty() -> {
-                bookSourceRepository.all()
+                appDb.bookSourceDao.all
             }
 
             searchKey == appCtx.getString(R.string.enabled) -> {
-                bookSourceRepository.allEnabled()
+                appDb.bookSourceDao.allEnabled
             }
 
             searchKey == appCtx.getString(R.string.disabled) -> {
-                bookSourceRepository.allDisabled
+                appDb.bookSourceDao.allDisabled
             }
 
             searchKey == appCtx.getString(R.string.need_login) -> {
-                bookSourceRepository.allLogin
+                appDb.bookSourceDao.allLogin
             }
 
             searchKey == appCtx.getString(R.string.no_group) -> {
-                bookSourceRepository.allNoGroup
+                appDb.bookSourceDao.allNoGroup
             }
 
             searchKey == appCtx.getString(R.string.enabled_explore) -> {
-                bookSourceRepository.allEnabledExplore
+                appDb.bookSourceDao.allEnabledExplore
             }
 
             searchKey == appCtx.getString(R.string.disabled_explore) -> {
-                bookSourceRepository.allDisabledExplore
+                appDb.bookSourceDao.allDisabledExplore
             }
 
             searchKey.startsWith("group:") -> {
                 val key = searchKey.substringAfter("group:")
-                bookSourceRepository.groupSearch(key)
+                appDb.bookSourceDao.groupSearch(key)
             }
 
             else -> {
-                bookSourceRepository.search(searchKey)
+                appDb.bookSourceDao.search(searchKey)
             }
         }.let { data ->
             if (sortAscending) when (sort) {
@@ -266,17 +260,17 @@ class BookSourceViewModel @Inject constructor(
 
     fun addGroup(group: String) {
         execute {
-            val sources = bookSourceRepository.noGroup
+            val sources = appDb.bookSourceDao.noGroup
             sources.forEach { source ->
                 source.bookSourceGroup = group
             }
-            bookSourceRepository.update(*sources.toTypedArray())
+            appDb.bookSourceDao.update(*sources.toTypedArray())
         }
     }
 
     fun upGroup(oldGroup: String, newGroup: String?) {
         execute {
-            val sources = bookSourceRepository.getByGroup(oldGroup)
+            val sources = appDb.bookSourceDao.getByGroup(oldGroup)
             sources.forEach { source ->
                 source.bookSourceGroup?.splitNotBlank(",")?.toHashSet()?.let {
                     it.remove(oldGroup)
@@ -285,18 +279,18 @@ class BookSourceViewModel @Inject constructor(
                     source.bookSourceGroup = TextUtils.join(",", it)
                 }
             }
-            bookSourceRepository.update(*sources.toTypedArray())
+            appDb.bookSourceDao.update(*sources.toTypedArray())
         }
     }
 
     fun delGroup(group: String) {
         execute {
             execute {
-                val sources = bookSourceRepository.getByGroup(group)
+                val sources = appDb.bookSourceDao.getByGroup(group)
                 sources.forEach { source ->
                     source.removeGroup(group)
                 }
-                bookSourceRepository.update(*sources.toTypedArray())
+                appDb.bookSourceDao.update(*sources.toTypedArray())
             }
         }
     }
