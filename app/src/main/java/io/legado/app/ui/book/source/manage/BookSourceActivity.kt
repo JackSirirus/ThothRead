@@ -677,7 +677,7 @@ class BookSourceActivity : VMBaseActivity<ActivityBookSourceBinding, BookSourceV
                     if (!Debug.isChecking) {
                         checkMessageRefreshJob?.cancel()
                     }
-                    delay(300L)
+                    delay(500L)
                 }
             }
         }

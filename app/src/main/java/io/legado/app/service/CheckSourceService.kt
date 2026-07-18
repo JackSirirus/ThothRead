@@ -32,6 +32,8 @@ import io.legado.app.utils.toastOnUi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.asCoroutineDispatcher
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.collect
@@ -54,9 +56,9 @@ import kotlin.math.min
  * 校验书源
  */
 class CheckSourceService : BaseService() {
-    private var threadCount = AppConfig.threadCount
+    private var threadCount = min(AppConfig.threadCount, AppConst.MAX_THREAD)
     private var searchCoroutine =
-        Executors.newFixedThreadPool(min(threadCount, AppConst.MAX_THREAD)).asCoroutineDispatcher()
+        Executors.newFixedThreadPool(threadCount).asCoroutineDispatcher()
     private var notificationMsg = appCtx.getString(R.string.service_starting)
     private var checkJob: Job? = null
     private var originSize = 0
@@ -105,6 +107,8 @@ class CheckSourceService : BaseService() {
             return
         }
         checkJob = lifecycleScope.launch(searchCoroutine) {
+            val pendingUpdates = mutableListOf<BookSource>()
+            val batchSize = 10
             flow {
                 for (origin in ids) {
                     appDb.bookSourceDao.getBookSource(origin)?.let {
@@ -127,7 +131,11 @@ class CheckSourceService : BaseService() {
                     originSize
                 )
                 upNotification()
-                appDb.bookSourceDao.update(it)
+                pendingUpdates.add(it)
+                if (pendingUpdates.size >= batchSize || finishCount >= originSize) {
+                    appDb.bookSourceDao.update(*pendingUpdates.toTypedArray())
+                    pendingUpdates.clear()
+                }
             }.onCompletion {
                 stopSelf()
             }.collect()
@@ -169,59 +177,74 @@ class CheckSourceService : BaseService() {
         }.getOrDefault(false)
     }
 
-    private suspend fun doCheckSource(source: BookSource) {
+    private suspend fun doCheckSource(source: BookSource) = coroutineScope {
         Debug.startChecking(source)
         source.removeInvalidGroups()
         if (CheckSource.wSourceComment) {
             source.removeErrorComment()
         }
-        //检测源地址可访问性
+        
+        val jobs = mutableListOf<Job>()
+        
+        // 检测源地址可访问性（独立任务）
         if (CheckSource.checkDomain) {
-            val domain = source.bookSourceUrl
-            if (!domain.startsWith("http", ignoreCase = true)) {
-                throw NoStackTraceException("源地址不是http链接")
-            }
-            else if (isDomainReachable(domain)) {
-                source.removeGroup("域名失效")
-            } else {
-                source.addGroup("域名失效")
-                throw NoStackTraceException("源地址不可访问")
-            }
+            jobs.add(launch {
+                val domain = source.bookSourceUrl
+                if (!domain.startsWith("http", ignoreCase = true)) {
+                    throw NoStackTraceException("源地址不是http链接")
+                }
+                if (!isDomainReachable(domain)) {
+                    source.addGroup("域名失效")
+                    throw NoStackTraceException("源地址不可访问")
+                } else {
+                    source.removeGroup("域名失效")
+                }
+            })
         }
-        //校验搜索书籍
+        
+        // 校验搜索书籍（独立任务）
         if (CheckSource.checkSearch) {
-            val searchWord = source.getCheckKeyword(CheckSource.keyword)
-            if (!source.searchUrl.isNullOrBlank()) {
-                source.removeGroup("搜索链接规则为空")
-                val searchBooks = WebBook.searchBookAwait(source, searchWord)
-                if (searchBooks.isEmpty()) {
-                    source.addGroup("搜索失效")
+            jobs.add(launch {
+                val searchWord = source.getCheckKeyword(CheckSource.keyword)
+                if (!source.searchUrl.isNullOrBlank()) {
+                    source.removeGroup("搜索链接规则为空")
+                    val searchBooks = WebBook.searchBookAwait(source, searchWord)
+                    if (searchBooks.isEmpty()) {
+                        source.addGroup("搜索失效")
+                    } else {
+                        source.removeGroup("搜索失效")
+                        checkBook(searchBooks.first().toBook(), source)
+                    }
                 } else {
-                    source.removeGroup("搜索失效")
-                    checkBook(searchBooks.first().toBook(), source)
+                    source.addGroup("搜索链接规则为空")
                 }
-            } else {
-                source.addGroup("搜索链接规则为空")
-            }
+            })
         }
-        //校验发现书籍
+        
+        // 校验发现书籍（独立任务）
         if (CheckSource.checkDiscovery && !source.exploreUrl.isNullOrBlank()) {
-            val url = source.exploreKinds().firstOrNull {
-                !it.url.isNullOrBlank()
-            }?.url
-            if (url.isNullOrBlank()) {
-                source.addGroup("发现规则为空")
-            } else {
-                source.removeGroup("发现规则为空")
-                val exploreBooks = WebBook.exploreBookAwait(source, url)
-                if (exploreBooks.isEmpty()) {
-                    source.addGroup("发现失效")
+            jobs.add(launch {
+                val url = source.exploreKinds().firstOrNull {
+                    !it.url.isNullOrBlank()
+                }?.url
+                if (url.isNullOrBlank()) {
+                    source.addGroup("发现规则为空")
                 } else {
-                    source.removeGroup("发现失效")
-                    checkBook(exploreBooks.first().toBook(), source, false)
+                    source.removeGroup("发现规则为空")
+                    val exploreBooks = WebBook.exploreBookAwait(source, url)
+                    if (exploreBooks.isEmpty()) {
+                        source.addGroup("发现失效")
+                    } else {
+                        source.removeGroup("发现失效")
+                        checkBook(exploreBooks.first().toBook(), source, false)
+                    }
                 }
-            }
+            })
         }
+        
+        // 等待所有任务完成，任何一个失败都会取消其他任务并抛出异常
+        jobs.joinAll()
+        
         val finalCheckMessage = source.getInvalidGroupNames()
         if (finalCheckMessage.isNotBlank()) {
             throw NoStackTraceException(finalCheckMessage)
