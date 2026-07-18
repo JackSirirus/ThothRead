@@ -67,7 +67,7 @@ import io.legado.app.utils.startActivity
 import io.legado.app.utils.toastOnUi
 import io.legado.app.utils.transaction
 import io.legado.app.utils.viewbindingdelegate.viewBinding
-import kotlinx.coroutines.Dispatchers.IO
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.catch
@@ -384,7 +384,7 @@ class BookSourceActivity : VMBaseActivity<ActivityBookSourceBinding, BookSourceV
                 table = AppDatabase.BOOK_SOURCE_TABLE_NAME
             ).catch {
                 AppLog.put("书源界面更新书源出错", it)
-            }.flowOn(IO).conflate().collect { data ->
+            }.flowOn(Dispatchers.IO).conflate().collect { data ->
                 adapter.setItems(data, adapter.diffItemCallback, !Debug.isChecking)
                 itemTouchCallback.isCanDrag =
                     sort == BookSourceSort.Default && !groupSourcesByDomain
@@ -655,11 +655,13 @@ class BookSourceActivity : VMBaseActivity<ActivityBookSourceBinding, BookSourceV
         }
         observeEvent<List<BookSource>>(EventBus.CHECK_SOURCE_DELETE_FAILED) { failedSources ->
             val count = failedSources.size
+            val currentSearchKey = searchView.query.toString()
             alert(message = "校验完成，检测到 $count 个失效书源，是否删除？") {
                 okButton {
-                    failedSources.forEach { appDb.bookSourceDao.delete(it) }
-                    sourceFlowJob?.cancel()
-                    sourceFlowJob = null
+                    lifecycleScope.launch(Dispatchers.IO) {
+                        appDb.bookSourceDao.delete(*failedSources.toTypedArray())
+                    }
+                    upBookSource(if (currentSearchKey.isBlank()) null else currentSearchKey)
                     toastOnUi("已删除 $count 个失效书源")
                 }
                 cancelButton()
