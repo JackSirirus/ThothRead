@@ -146,6 +146,14 @@ class CheckSourceService : BaseService() {
                     appDb.bookSourceDao.update(*pendingUpdates.toTypedArray())
                     pendingUpdates.clear()
                 }
+                // 自动删除失效书源
+                if (CheckSource.deleteFailed) {
+                    val sourcesToDelete = ids.mapNotNull { appDb.bookSourceDao.getBookSource(it) }
+                        .filter { it.getInvalidGroupNames().isNotBlank() }
+                    if (sourcesToDelete.isNotEmpty()) {
+                        postEvent(EventBus.CHECK_SOURCE_DELETE_FAILED, sourcesToDelete)
+                    }
+                }
                 stopSelf()
             }.collect()
         }

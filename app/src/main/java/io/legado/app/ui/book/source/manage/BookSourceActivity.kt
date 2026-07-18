@@ -653,6 +653,18 @@ class BookSourceActivity : VMBaseActivity<ActivityBookSourceBinding, BookSourceV
                 }
             }
         }
+        observeEvent<List<BookSource>>(EventBus.CHECK_SOURCE_DELETE_FAILED) { failedSources ->
+            val count = failedSources.size
+            alert(message = "校验完成，检测到 $count 个失效书源，是否删除？") {
+                okButton {
+                    failedSources.forEach { appDb.bookSourceDao.delete(it) }
+                    sourceFlowJob?.cancel()
+                    sourceFlowJob = null
+                    toastOnUi("已删除 $count 个失效书源")
+                }
+                cancelButton()
+            }
+        }
     }
 
     private fun startCheckMessageRefreshJob(firstItem: Int, lastItem: Int) {

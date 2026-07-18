@@ -963,6 +963,7 @@
     <string name="preset_quick">Quick</string>
     <string name="preset_standard">Standard</string>
     <string name="preset_deep">Deep</string>
+    <string name="delete_failed_source">Delete failed sources after check</string>
     <string name="record_debug_log">Record debug log</string>
     <string name="sub_dir">Sub dir</string>
     <string name="general">General</string>

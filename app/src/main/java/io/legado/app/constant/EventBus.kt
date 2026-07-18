@@ -27,6 +27,7 @@ object EventBus {
     const val CHECK_SOURCE = "checkSource"
     const val CHECK_SOURCE_ITEM = "checkSourceItem" // Pair<Int, BookSource> (position, source)
     const val CHECK_SOURCE_DONE = "checkSourceDone"
+    const val CHECK_SOURCE_DELETE_FAILED = "checkSourceDeleteFailed" // List<BookSource>
     const val TIP_COLOR = "tipColor"
     const val SOURCE_CHANGED = "sourceChanged"
     const val SEARCH_RESULT = "searchResult"

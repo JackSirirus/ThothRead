@@ -959,6 +959,7 @@
     <string name="preset_quick">快速</string>
     <string name="preset_standard">标准</string>
     <string name="preset_deep">深度</string>
+    <string name="delete_failed_source">校验完成后自动删除失败书源</string>
     <string name="record_debug_log">记录调试日志</string>
     <string name="sub_dir">子文件夹</string>
     <string name="general">全局</string>
