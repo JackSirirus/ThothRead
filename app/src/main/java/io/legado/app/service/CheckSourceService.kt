@@ -26,6 +26,7 @@ import io.legado.app.model.webBook.WebBook
 import io.legado.app.ui.book.source.manage.BookSourceActivity
 import io.legado.app.utils.activityPendingIntent
 import io.legado.app.utils.onEachParallel
+import io.legado.app.utils.onEachSemaphore
 import io.legado.app.utils.postEvent
 import io.legado.app.utils.servicePendingIntent
 import io.legado.app.utils.toastOnUi
@@ -120,7 +121,7 @@ class CheckSourceService : BaseService() {
                 finishCount = 0
                 notificationMsg = getString(R.string.progress_show, "", 0, originSize)
                 upNotification()
-            }.onEachParallel(threadCount) {
+            }.onEachSemaphore(threadCount) {
                 checkSource(it)
             }.onEach {
                 currentCoroutineContext().ensureActive() // 检查协程是否已取消

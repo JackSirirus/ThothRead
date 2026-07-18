@@ -7,6 +7,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.FlowCollector
 import kotlinx.coroutines.flow.buffer
@@ -45,6 +46,29 @@ inline fun <T> Flow<T>.onEachParallelSafe(
             currentCoroutineContext().ensureActive()
         }
         emit(value)
+    }
+}.buffer(0)
+
+/**
+ * 使用 Semaphore 控制并发的 onEach，替代 flatMapMerge 的无背压模式。
+ * 优点：不会预创建过多协程，内存友好，行为可预测。
+ */
+@OptIn(ExperimentalCoroutinesApi::class)
+inline fun <T> Flow<T>.onEachSemaphore(
+    concurrency: Int,
+    crossinline action: suspend (T) -> Unit
+): Flow<T> = channelFlow {
+    val semaphore = Semaphore(concurrency)
+    collect { value ->
+        semaphore.acquire()
+        launch {
+            try {
+                action(value)
+            } finally {
+                semaphore.release()
+            }
+            send(value)
+        }
     }
 }.buffer(0)
 
