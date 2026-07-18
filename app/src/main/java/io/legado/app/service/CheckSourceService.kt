@@ -138,6 +138,11 @@ class CheckSourceService : BaseService() {
                     pendingUpdates.clear()
                 }
             }.onCompletion {
+                // 处理剩余未写入的书源
+                if (pendingUpdates.isNotEmpty()) {
+                    appDb.bookSourceDao.update(*pendingUpdates.toTypedArray())
+                    pendingUpdates.clear()
+                }
                 stopSelf()
             }.collect()
         }
