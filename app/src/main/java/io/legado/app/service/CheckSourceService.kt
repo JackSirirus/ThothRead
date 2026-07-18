@@ -123,6 +123,7 @@ class CheckSourceService : BaseService() {
             }.onEachParallel(threadCount) {
                 checkSource(it)
             }.onEach {
+                currentCoroutineContext().ensureActive() // 检查协程是否已取消
                 finishCount++
                 notificationMsg = getString(
                     R.string.progress_show,
@@ -143,6 +144,7 @@ class CheckSourceService : BaseService() {
     }
 
     private suspend fun checkSource(source: BookSource) {
+        currentCoroutineContext().ensureActive() // 检查协程是否已取消
         kotlin.runCatching {
             withTimeout(CheckSource.timeout) {
                 doCheckSource(source)
@@ -150,7 +152,7 @@ class CheckSourceService : BaseService() {
         }.onSuccess {
             Debug.updateFinalMessage(source.bookSourceUrl, "校验成功")
         }.onFailure {
-            currentCoroutineContext().ensureActive()
+            currentCoroutineContext().ensureActive() // 再次检查
             when (it) {
                 is TimeoutCancellationException -> source.addGroup("校验超时")
                 is ScriptException, is WrappedException -> source.addGroup("js失效")
