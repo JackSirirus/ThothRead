@@ -52,7 +52,7 @@ jsoup = "1.16.2"
 
 # 鏂扮増鏈娇鐢ㄤ簡 Android 6 浠ヤ笅缂哄皯鐨?Arrays.setAll 鏂规硶锛屽鑷磋繘鍏ラ槄璇荤晫闈細宕╂簝
 #noinspection GradleDependency,NewerVersionAvailable
-commonsText = "1.13.1"
+commonsText = "1.15.0"
 
 # 鏂扮増鏈娇鐢ㄤ簡 Android 8 浠ヤ笅鏃犳硶缂栬瘧鐨?VarHandle.compareAndExchange 鏂规硶
 #noinspection GradleDependency
