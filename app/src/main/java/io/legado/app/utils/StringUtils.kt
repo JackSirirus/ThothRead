@@ -326,6 +326,7 @@ object StringUtils {
             return@runCatching try {
                 gzip = GZIPOutputStream(out)
                 gzip.write(str.toByteArray())
+                gzip.finish()
                 Base64.encodeToString(out.toByteArray(), Base64.NO_WRAP)
             } finally {
                 gzip?.runCatching {
