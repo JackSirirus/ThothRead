@@ -57,7 +57,7 @@ commonsText = "1.13.1"
 
 # 鏂扮増鏈娇鐢ㄤ簡 Android 8 浠ヤ笅鏃犳硶缂栬瘧鐨?VarHandle.compareAndExchange 鏂规硶
 #noinspection GradleDependency
-rhino = "1.8.1"
+rhino = "1.9.1"
 
 #noinspection GradleDependency,NewerVersionAvailable
 media3 = "1.8.0"
