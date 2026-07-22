@@ -422,10 +422,11 @@ class BookSourceDaoTest {
             createSource(url = "http://1.com", group = "小说"),
             createSource(url = "http://2.com", group = null),
             createSource(url = "http://3.com", group = ""),
-            createSource(url = "http://4.com", group = "未分组")       // "未分组" also counts as no-group
+            createSource(url = "http://4.com", group = "未分组")       // "未分组" is a value, not null/empty
         )
         val result = dao.noGroup
-        assertEquals(3, result.size)
+        // Query filters bookSourceGroup IS NULL OR = '' — "未分组" has a value so excluded
+        assertEquals(2, result.size)
     }
 
     // ════════════════════════════════════════════════════════════════════

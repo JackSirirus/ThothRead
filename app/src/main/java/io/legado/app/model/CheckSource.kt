@@ -13,16 +13,60 @@ import splitties.init.appCtx
 object CheckSource {
     var keyword = "我的"
 
-    //校验设置
-    var timeout = CacheManager.getLong("checkSourceTimeout") ?: 180000L
-    var wSourceComment = CacheManager.get("wSourceComment")?.toBoolean() ?: true
-    var checkDomain = CacheManager.get("checkDomain")?.toBoolean() ?: false
-    var checkSearch = CacheManager.get("checkSearch")?.toBoolean() ?: true
-    var checkDiscovery = CacheManager.get("checkDiscovery")?.toBoolean() ?: true
-    var checkInfo = CacheManager.get("checkInfo")?.toBoolean() ?: true
-    var checkCategory = CacheManager.get("checkCategory")?.toBoolean() ?: true
-    var checkContent = CacheManager.get("checkContent")?.toBoolean() ?: true
-    var deleteFailed = CacheManager.get("deleteFailed")?.toBoolean() ?: false
+    //校验设置 — 惰性初始化，避免对象加载时触发 appDb/appCtx 依赖链
+    private var _timeout: Long? = null
+    var timeout: Long
+        get() = _timeout ?: (CacheManager.getLong("checkSourceTimeout") ?: 180000L)
+            .also { _timeout = it }
+        set(value) { _timeout = value }
+
+    private var _wSourceComment: Boolean? = null
+    var wSourceComment: Boolean
+        get() = _wSourceComment ?: (CacheManager.get("wSourceComment")?.toBoolean() ?: true)
+            .also { _wSourceComment = it }
+        set(value) { _wSourceComment = value }
+
+    private var _checkDomain: Boolean? = null
+    var checkDomain: Boolean
+        get() = _checkDomain ?: (CacheManager.get("checkDomain")?.toBoolean() ?: false)
+            .also { _checkDomain = it }
+        set(value) { _checkDomain = value }
+
+    private var _checkSearch: Boolean? = null
+    var checkSearch: Boolean
+        get() = _checkSearch ?: (CacheManager.get("checkSearch")?.toBoolean() ?: true)
+            .also { _checkSearch = it }
+        set(value) { _checkSearch = value }
+
+    private var _checkDiscovery: Boolean? = null
+    var checkDiscovery: Boolean
+        get() = _checkDiscovery ?: (CacheManager.get("checkDiscovery")?.toBoolean() ?: true)
+            .also { _checkDiscovery = it }
+        set(value) { _checkDiscovery = value }
+
+    private var _checkInfo: Boolean? = null
+    var checkInfo: Boolean
+        get() = _checkInfo ?: (CacheManager.get("checkInfo")?.toBoolean() ?: true)
+            .also { _checkInfo = it }
+        set(value) { _checkInfo = value }
+
+    private var _checkCategory: Boolean? = null
+    var checkCategory: Boolean
+        get() = _checkCategory ?: (CacheManager.get("checkCategory")?.toBoolean() ?: true)
+            .also { _checkCategory = it }
+        set(value) { _checkCategory = value }
+
+    private var _checkContent: Boolean? = null
+    var checkContent: Boolean
+        get() = _checkContent ?: (CacheManager.get("checkContent")?.toBoolean() ?: true)
+            .also { _checkContent = it }
+        set(value) { _checkContent = value }
+
+    private var _deleteFailed: Boolean? = null
+    var deleteFailed: Boolean
+        get() = _deleteFailed ?: (CacheManager.get("deleteFailed")?.toBoolean() ?: false)
+            .also { _deleteFailed = it }
+        set(value) { _deleteFailed = value }
     val summary get() = upSummary()
 
     fun start(context: Context, sources: List<BookSourcePart>) {
